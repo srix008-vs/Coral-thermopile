@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#041224" />
+  <title>CORAL THERMOPILE (G0659) — 2D Underwater Survival Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/coral-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Responsive Canvas -->
+    <canvas id="gameCanvas" aria-label="Coral Thermopile Game Canvas"></canvas>
+
+    <!-- Screen Transition Flash / Fade -->
+    <div id="transitionOverlay" class="transition-overlay"></div>
+
+    <!-- Gameplay HUD -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="hud-stat-group">
+          <div class="stat-pill stat-health" title="Suit Integrity / Health">
+            <span class="stat-icon" aria-hidden="true">♥</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-label-row">
+                <span>HULL</span>
+                <span id="hudHealthText">100%</span>
+              </div>
+              <div class="stat-track">
+                <div id="hudHealthBar" class="stat-fill health-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-pill stat-oxygen" title="Oxygen Supply">
+            <span class="stat-icon" aria-hidden="true">🫧</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-label-row">
+                <span>O₂</span>
+                <span id="hudOxygenText">100%</span>
+              </div>
+              <div class="stat-track">
+                <div id="hudOxygenBar" class="stat-fill oxygen-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-counters">
+          <div class="counter-pill ember-pill" title="Cooling Embers Collected">
+            <span class="ember-gem" aria-hidden="true">◆</span>
+            <span id="hudEmbers">0</span>
+            <span class="counter-sub">EMBERS</span>
+          </div>
+          <div class="counter-pill door-pill" title="Auxiliary Doors Unlocked">
+            <span aria-hidden="true">⛩</span>
+            <span id="hudDoors">0/1</span>
+            <span class="counter-sub">DOORS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hudPhaseBadge" class="phase-badge phase-ebb">
+          <span id="hudPhaseArrow" class="phase-arrow">◀</span>
+          <div class="phase-text-wrap">
+            <span id="hudPhaseLabel" class="phase-label">EBB CURRENT</span>
+            <span id="hudPhaseDir" class="phase-dir">FLOW: RIGHT → LEFT</span>
+          </div>
+          <span id="hudPhaseTimer" class="phase-timer">20.0s</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="level-badge">
+          <span id="hudLevelName" class="level-name">L1: GLOWING SHELF</span>
+          <span id="hudTime" class="survival-time">00:00</span>
+        </div>
+        <button id="btnHudSound" class="hud-icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+        <button id="btnPause" class="hud-icon-btn pause-btn" type="button" aria-label="Pause Game" title="Pause (P)">⏸</button>
+      </div>
+    </header>
+
+    <!-- Live Context Prompt & Thermopile Inspector -->
+    <div id="hudContextBar" class="hud-context-bar hidden">
+      <div id="nodeInspector" class="node-inspector hidden"></div>
+      <div id="actionHint" class="action-hint hidden"></div>
+    </div>
+
+    <!-- Floating Alert Banner (Phase Reversal / Barrier Warning / Checkpoint) -->
+    <div id="alertBanner" class="alert-banner hidden"></div>
+
+    <!-- Mobile On-Screen Touch Controls -->
+    <div id="mobileControls" class="mobile-controls hidden" aria-label="Touch Controls">
+      <div id="joystickZone" class="joystick-zone">
+        <div id="joystickBase" class="joystick-base">
+          <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+        <span class="touch-label">SWIM</span>
+      </div>
+
+      <div class="mobile-actions">
+        <button id="btnMobileCollect" class="touch-btn touch-collect" type="button" aria-label="Collect Resource">
+          <span class="btn-glyph">◆</span>
+          <span class="btn-txt">COLLECT</span>
+        </button>
+        <button id="btnMobileRotate" class="touch-btn touch-rotate" type="button" aria-label="Rotate Thermopile">
+          <span class="btn-glyph">↻</span>
+          <span class="btn-txt">ROTATE</span>
+        </button>
+        <button id="btnMobileInteract" class="touch-btn touch-interact" type="button" aria-label="Interact">
+          <span class="btn-glyph">⚡</span>
+          <span class="btn-txt">ACTIVATE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screenMenu" class="screen-overlay active">
+      <div class="menu-card">
+        <div class="game-code-badge">SECTOR G0659 • ABYSSAL REEF ENGINEERING</div>
+        <div class="title-lockup">
+          <img src="assets/images/coral-emblem.svg" alt="Coral Thermopile Emblem" class="title-emblem" />
+          <div>
+            <h1 class="game-title">CORAL THERMOPILE</h1>
+            <p class="game-subtitle">Restore the bioluminescent thermal grid. Survive the reversing tides.</p>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btnPlay" class="btn btn-primary" type="button">▶ PLAY / CONTINUE</button>
+          <button id="btnLevelSelect" class="btn btn-secondary" type="button">🗺 LEVEL SELECTION</button>
+          <div class="menu-row">
+            <button id="btnHowToPlay" class="btn btn-ghost" type="button">📘 HOW TO PLAY</button>
+            <button id="btnSettings" class="btn btn-ghost" type="button">⚙ SETTINGS</button>
+          </div>
+          <button id="btnMenuSound" class="btn btn-ghost sound-toggle-btn" type="button">🔊 SOUND: ON</button>
+        </div>
+
+        <div class="menu-footer">
+          <span>Controls: WASD / Arrows • E Collect • R Rotate • Space Interact • P Pause</span>
+          <span id="menuSaveInfo">Progress auto-saved locally</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT -->
+    <section id="screenLevels" class="screen-overlay">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <h2>SELECT REEF CHAMBER</h2>
+          <button class="btn-close" data-close="screenLevels" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="levelGrid" class="level-grid"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="screenLevels" type="button">← BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screenHelp" class="screen-overlay">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <h2>SURVIVAL &amp; THERMOPILE MANUAL</h2>
+          <button class="btn-close" data-close="screenHelp" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="help-grid">
+          <div class="help-item">
+            <h3>🌊 Ebb &amp; Flood Currents</h3>
+            <p>Ocean currents flip on a countdown timer. <strong>EBB</strong> flows Right → Left; <strong>FLOOD</strong> flows Left → Right. Current-coupled thermopiles (⇄) flip horizontal output when the tide reverses!</p>
+          </div>
+          <div class="help-item">
+            <h3>⚡ Thermopile Network</h3>
+            <p>Press <strong>R</strong> (or <strong>ROTATE</strong>) near turquoise relay nodes to aim energy beams from Thermal Sources into locked Auxiliary Doors and the Final Gateway.</p>
+          </div>
+          <div class="help-item">
+            <h3>🔥 Cooling Embers</h3>
+            <p>Press <strong>E</strong> (or <strong>COLLECT</strong>) near glowing amber embers to store thermal fuel. Doors require both active thermopile power and harvested embers.</p>
+          </div>
+          <div class="help-item">
+            <h3>🪸 Calcifying Barriers</h3>
+            <p>Magenta tide corals calcify as their timer fills. Fully calcified barriers block corridors and damage your suit—hurry through or take alternative tunnels!</p>
+          </div>
+          <div class="help-item">
+            <h3>🫧 Oxygen &amp; Checkpoints</h3>
+            <p>Your O₂ depletes underwater. Stand over glowing Bubble Vents or collect O₂ pods to refill. Step on Checkpoints to save your mid-level progress.</p>
+          </div>
+          <div class="help-item">
+            <h3>🎮 Desktop &amp; Mobile Controls</h3>
+            <p><strong>Desktop:</strong> WASD/Arrows move, E collect, R rotate node, Space interact/unlock door, P pause.<br/><strong>Mobile:</strong> Left virtual joystick + Collect / Rotate / Activate touch buttons.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close="screenHelp" type="button">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screenSettings" class="screen-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>SYSTEM SETTINGS</h2>
+          <button class="btn-close" data-close="screenSettings" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Audio &amp; Sonar SFX</strong>
+              <p>Underwater ambience, chimes &amp; current alerts</p>
+            </div>
+            <button id="btnSettingsSound" class="btn btn-toggle" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>On-Screen Touch Controls</strong>
+              <p>Virtual joystick &amp; action buttons</p>
+            </div>
+            <button id="btnSettingsTouch" class="btn btn-toggle" type="button">AUTO</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Reset Saved Progress</strong>
+              <p>Clear unlocked levels and best times</p>
+            </div>
+            <button id="btnResetProgress" class="btn btn-danger" type="button">RESET</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close="screenSettings" type="button">DONE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="screenPause" class="screen-overlay">
+      <div class="modal-card compact-card">
+        <h2>MISSION PAUSED</h2>
+        <p id="pauseLevelInfo" class="modal-sub">Level 1 — Glowing Shelf</p>
+        <div class="menu-buttons">
+          <button id="btnResume" class="btn btn-primary" type="button">▶ RESUME</button>
+          <button id="btnPauseCheckpoint" class="btn btn-secondary" type="button">↺ RESTART CHECKPOINT</button>
+          <button id="btnPauseRestart" class="btn btn-ghost" type="button">⟳ RESTART LEVEL</button>
+          <div class="menu-row">
+            <button id="btnPauseSound" class="btn btn-ghost" type="button">🔊 SOUND: ON</button>
+            <button id="btnPauseTouch" class="btn btn-ghost" type="button">🎮 TOUCH: AUTO</button>
+          </div>
+          <button id="btnPauseMenu" class="btn btn-danger-outline" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VICTORY SCREEN -->
+    <section id="screenVictory" class="screen-overlay">
+      <div class="modal-card compact-card victory-card">
+        <div class="status-tag tag-victory">THERMAL LINK RESTORED</div>
+        <h2 id="victoryTitle">CHAMBER ESCAPED!</h2>
+        <p id="victorySub" class="modal-sub">Reef thermopile stabilized.</p>
+        <div class="stats-summary">
+          <div class="summary-box">
+            <span>EMBERS HARVESTED</span>
+            <strong id="vicEmbers">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>SURVIVAL TIME</span>
+            <strong id="vicTime">00:00</strong>
+          </div>
+          <div class="summary-box">
+            <span>BEST TIME</span>
+            <strong id="vicBest">00:00</strong>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btnNextLevel" class="btn btn-primary" type="button">NEXT CHAMBER ▶</button>
+          <button id="btnVictoryReplay" class="btn btn-secondary" type="button">⟳ REPLAY LEVEL</button>
+          <button id="btnVictoryMenu" class="btn btn-ghost" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screenGameOver" class="screen-overlay">
+      <div class="modal-card compact-card gameover-card">
+        <div class="status-tag tag-danger">SURVIVAL FAILED</div>
+        <h2>SYSTEM CRITICAL</h2>
+        <p id="gameOverReason" class="modal-sub">Oxygen supply depleted.</p>
+        <div class="stats-summary">
+          <div class="summary-box">
+            <span>TIME SURVIVED</span>
+            <strong id="goTime">00:00</strong>
+          </div>
+          <div class="summary-box">
+            <span>EMBERS HELD</span>
+            <strong id="goEmbers">0</strong>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btnRetryCheckpoint" class="btn btn-primary" type="button">↺ RETRY FROM CHECKPOINT</button>
+          <button id="btnRetryLevel" class="btn btn-secondary" type="button">⟳ RESTART LEVEL</button>
+          <button id="btnGameOverMenu" class="btn btn-ghost" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

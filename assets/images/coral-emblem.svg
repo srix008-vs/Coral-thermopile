@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="oceanGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22f3e6" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#06162d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="emberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="60%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#061428"/>
+  <circle cx="64" cy="64" r="52" fill="url(#oceanGlow)"/>
+  <circle cx="64" cy="64" r="42" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="10 6" opacity="0.8"/>
+  <path d="M40 94 C40 72, 26 66, 28 48 C30 36, 40 42, 42 54 C46 40, 52 28, 60 32 C66 36, 58 54, 62 62 C68 50, 74 30, 84 36 C90 40, 80 58, 82 66 C90 54, 100 50, 100 62 C100 76, 86 78, 84 94 Z" fill="url(#coralGrad)" opacity="0.9"/>
+  <polygon points="64,34 78,58 64,84 50,58" fill="url(#emberGrad)" stroke="#fef08a" stroke-width="2"/>
+  <circle cx="64" cy="58" r="6" fill="#fffbeb"/>
+</svg>
